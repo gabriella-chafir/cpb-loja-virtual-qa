@@ -1,5 +1,9 @@
 # Desafio Prático QA: Loja Virtual
 
+[![Testes automatizados](https://github.com/gabriella-chafir/cpb-loja-virtual-qa/actions/workflows/cypress.yml/badge.svg)](https://github.com/gabriella-chafir/cpb-loja-virtual-qa/actions/workflows/cypress.yml)
+
+📊 **Dashboard com os resultados:** https://gabriella-chafir.github.io/cpb-loja-virtual-qa/
+
 Avaliação de um módulo de loja virtual entregue por um fornecedor, para decidir **se a entrega pode ser aceita** e **o que volta para correção**.
 
 Sistema avaliado: [Automation Exercise](https://www.automationexercise.com/) (tela + [API](https://automationexercise.com/api_list)).
@@ -13,6 +17,8 @@ Automação com [Cypress](https://www.cypress.io/) + **TypeScript**, cobrindo te
 |---|---|
 | Testes normais (smoke + regressão) | **40/40 aprovados** |
 | Falhas esperadas (defeitos encontrados) | **19/19 falhando pelo motivo certo** (reproduzem 11 das observações) |
+
+A execução mais recente, com as requisições e respostas de cada teste de API, está no [dashboard](https://gabriella-chafir.github.io/cpb-loja-virtual-qa/) e na aba [Actions](https://github.com/gabriella-chafir/cpb-loja-virtual-qa/actions).
 
 ## Entregas
 
