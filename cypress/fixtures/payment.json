@@ -1,0 +1,8 @@
+{
+  "_comment": "Cartão de TESTE público (padrão de mercado), não é de ninguém e não cobra nada. Não é credencial.",
+  "nameOnCard": "QA Teste",
+  "number": "4111111111111111",
+  "cvc": "123",
+  "expiryMonth": "12",
+  "expiryYear": "2030"
+}

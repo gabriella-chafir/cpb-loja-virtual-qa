@@ -1,0 +1,16 @@
+{
+  "methodNotSupported": "This request method is not supported.",
+  "searchParamMissing": "Bad request, search_product parameter is missing in POST request.",
+  "loginParamMissing": "Bad request, email or password parameter is missing in POST request.",
+  "emailMissingPost": "Bad request, email parameter is missing in POST request.",
+  "emailMissingGet": "Bad request, email parameter is missing in GET request.",
+  "emailMissingDelete": "Bad request, email parameter is missing in DELETE request.",
+  "userCreated": "User created!",
+  "emailExists": "Email already exists!",
+  "userExists": "User exists!",
+  "userNotFound": "User not found!",
+  "userUpdated": "User updated!",
+  "accountDeleted": "Account deleted!",
+  "accountNotFound": "Account not found!",
+  "accountNotFoundByEmail": "Account not found with this email, try another email!"
+}
