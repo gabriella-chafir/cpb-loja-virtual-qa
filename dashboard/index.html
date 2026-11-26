@@ -1,0 +1,358 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Loja Virtual · Resultados dos testes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=Inter:wght@400;500;600&family=Montserrat:wght@600;700;800&display=swap">
+<style>
+:root {
+  color-scheme: light;
+  /* Paleta do site oficial do CPB (cpb.org.br): primária #031C7C, azul #0065DC, destaque #A7FF2C,
+     verde #52D543, amarelo #FFDE16, vermelho #D54343, fundo #F4F3FE. Sem logotipo nem marca. */
+  --blue: #0065DC; --blue-deep: #031C7C; --blue-ink: #031C7C; --yellow: #FFDE16;
+  --bench: #E7E6F2; --paper: #FFFFFF; --soft: #F4F3FE;
+  --side-bg: #031C7C; --side-hover: rgba(255,255,255,.12); --side-ink: #FFFFFF; --side-muted: rgba(255,255,255,.66);
+  --side-active: #A7FF2C; --side-active-ink: #031C7C;
+  --ink: #212121; --muted: #5E5D6B; --line: #DAD8EA;
+  --ok-bg: #E4F8E1; --ok-ink: #1F7A14; --fail-bg: #FBE7E7; --fail-ink: #A82B2B;
+  --bug-bg: #FFF7C2; --bug-ink: #6B5800; --idle-ink: #8A8894;
+  --sev-crit: #D54343; --sev-alta: #E5762E; --sev-media: #C9A400; --sev-baixa: #8A8894;
+  --card: #F4F3FE; --card-line: #E1DFF5;
+  --f-head: 'Montserrat', Arial, sans-serif; --f-body: 'Inter', Arial, sans-serif; --f-mono: 'IBM Plex Mono', Consolas, monospace;
+}
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+body { background: var(--paper); color: var(--ink); font: 15px/1.6 var(--f-body); overflow: hidden; }
+a { color: inherit; text-decoration: none; }
+:focus-visible { outline: 3px solid var(--yellow); outline-offset: 2px; }
+
+.app { display: grid; grid-template-columns: 280px minmax(0, 1fr); height: 100vh; transition: grid-template-columns .25s ease; }
+.app.collapsed { grid-template-columns: 0 minmax(0, 1fr); }
+.side { background: var(--side-bg); color: var(--side-ink); overflow: hidden; min-width: 0; }
+.app.collapsed .side { visibility: hidden; transition: visibility 0s .25s; }
+.side-inner { width: 280px; height: 100%; overflow-y: auto; padding: 28px 0 24px; scrollbar-width: none; }
+.brand { padding: 0 16px 20px 24px; border-bottom: 1px solid rgba(255,255,255,.2); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; }
+.brand-mark { font: 700 18px/1.2 var(--f-head); color: #fff; }
+.brand-mark small { display: block; font: 500 12px/1.3 var(--f-body); color: var(--side-muted); margin-top: 6px; }
+.nav { padding-top: 10px; }
+.nav-group { font: 600 11px/1 var(--f-body); color: var(--side-muted); padding: 16px 24px 6px; text-transform: uppercase; letter-spacing: .04em; }
+.nav a { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; padding: 8px 24px; margin-left: 12px; font: 500 13px/1.35 var(--f-body); border-radius: 8px 0 0 8px; }
+.nav a:hover { background: var(--side-hover); }
+.nav a[aria-current="page"] { background: var(--side-active); color: var(--side-active-ink); font-weight: 600; }
+.nav a[aria-current="page"] .n { color: var(--side-active-ink); }
+.nav .n { font: 500 11px/1 var(--f-mono); color: var(--side-muted); }
+
+.content { display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.topbar { position: fixed; top: 12px; left: 12px; z-index: 5; display: none; }
+.app.collapsed .topbar { display: block; }
+.toggle { width: 36px; height: 36px; display: grid; place-items: center; border: 0; border-radius: 8px; background: transparent; color: var(--blue-deep); cursor: pointer; }
+.toggle:hover { background: var(--soft); }
+.brand .toggle { color: #fff; margin-top: -6px; }
+.brand .toggle:hover { background: rgba(255,255,255,.16); }
+.toggle svg { width: 20px; height: 20px; }
+.main { flex: 1; min-height: 0; overflow-y: auto; padding: 32px 24px 72px 36px; }
+.sheet { max-width: 1000px; margin: 0 auto; }
+.sheet-top { display: flex; justify-content: space-between; align-items: flex-start; gap: 20px; padding: 26px 32px 22px; border-bottom: 4px solid var(--side-active); }
+.eyebrow { font: 500 13px/1 var(--f-body); color: var(--muted); }
+h1 { font: 800 clamp(24px, 3.4vw, 32px)/1.15 var(--f-head); color: var(--blue-deep); margin: 10px 0 0; }
+h2 { font: 700 16px/1.3 var(--f-head); color: var(--blue-deep); margin: 30px 0 14px; }
+.sheet-body { padding: 8px 32px 32px; }
+.note { margin: 0 0 12px; color: var(--muted); font-size: 14px; max-width: 72ch; }
+.note code, td code { font-family: var(--f-mono); font-size: .9em; background: var(--card); padding: 1px 5px; border-radius: 4px; }
+
+.totals { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-top: 22px; }
+.total { display: block; padding: 18px 20px; background: var(--card); border: 1px solid var(--card-line); border-radius: 16px; transition: transform .15s, border-color .15s; }
+a.total:hover { transform: translateY(-2px); border-color: var(--blue); }
+.total b { display: block; font: 800 34px/1 var(--f-head); color: var(--blue-deep); font-variant-numeric: tabular-nums; }
+.total b small { font-size: 18px; color: var(--muted); }
+.total span { display: block; margin-top: 10px; font: 500 13px/1.35 var(--f-body); color: var(--muted); }
+.total.bug { background: #FFFBE0; border-color: #F2E38A; }
+.total.bug b { color: var(--bug-ink); }
+
+.runstrip { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 22px; margin-top: 16px; padding: 14px 18px; border: 1px solid var(--card-line); background: var(--card); border-radius: 14px; font-size: 13px; }
+.runstrip b { font: 700 13px/1.2 var(--f-head); color: var(--blue-deep); display: block; }
+.runstrip span { color: var(--muted); }
+.runstrip a { color: var(--blue); font-weight: 600; }
+.runstrip a:hover { text-decoration: underline; }
+.runstrip .push { margin-left: auto; display: flex; gap: 16px; }
+.alert { margin-top: 16px; padding: 14px 18px; border-radius: 14px; background: var(--fail-bg); color: var(--fail-ink); font-weight: 500; font-size: 14px; }
+
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 600 12.5px/1 var(--f-body); color: var(--muted); padding: 0 12px 10px 0; border-bottom: 1px solid var(--ink); white-space: nowrap; }
+td { padding: 12px 12px 12px 0; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.cod { font: 500 12px/1.6 var(--f-mono); color: var(--muted); white-space: nowrap; }
+td.ex small { display: block; margin-top: 3px; font-size: 12.5px; color: var(--muted); }
+.num { font: 500 13px/1 var(--f-mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.err { display: block; margin-top: 6px; font: 400 12px/1.45 var(--f-mono); color: var(--fail-ink); overflow-wrap: anywhere; }
+.err.bugtxt { color: var(--bug-ink); }
+.file { font: 500 12.5px/1.4 var(--f-mono); color: var(--muted); margin: 0 0 8px; }
+
+.res { display: inline-flex; align-items: center; gap: 7px; font: 600 13px/1 var(--f-body); white-space: nowrap; padding: 5px 10px; border-radius: 999px; }
+.res.aprovado { background: var(--ok-bg); color: var(--ok-ink); }
+.res.reprovado, .res.investigar { background: var(--fail-bg); color: var(--fail-ink); }
+.res.bug-confirmado { background: var(--bug-bg); color: var(--bug-ink); }
+.res.manual, .res.idle { background: var(--bench); color: var(--idle-ink); }
+.sev { display: inline-block; font: 600 12px/1 var(--f-body); padding: 5px 10px; border-radius: 999px; color: #fff; white-space: nowrap; }
+.sev.Crítica { background: var(--sev-crit); } .sev.Alta { background: var(--sev-alta); }
+.sev.Média { background: var(--sev-media); } .sev.Baixa { background: var(--sev-baixa); }
+.obs-link { font: 600 12px/1 var(--f-mono); color: var(--blue); }
+.obs-link:hover { text-decoration: underline; }
+.lvl { display: inline-block; font: 600 12px/1 var(--f-body); padding: 5px 10px; border-radius: 999px; background: var(--soft); color: var(--blue-deep); white-space: nowrap; }
+
+.bar { display: flex; height: 12px; border-radius: 6px; overflow: hidden; background: var(--bench); margin-top: 6px; }
+.legend { display: flex; flex-wrap: wrap; gap: 18px; margin-top: 12px; font: 500 13px/1 var(--f-body); color: var(--muted); }
+.legend i { display: inline-block; width: 10px; height: 10px; margin-right: 7px; border-radius: 2px; vertical-align: -1px; }
+
+.ev { margin-top: 8px; }
+.ev summary { cursor: pointer; font: 600 12.5px/1.4 var(--f-body); color: var(--blue); }
+.call { margin-top: 10px; padding: 10px 12px; border: 1px solid var(--card-line); border-radius: 10px; background: var(--card); }
+.call-head { display: flex; flex-wrap: wrap; gap: 8px; font: 500 12.5px/1.4 var(--f-mono); }
+.call-head b { color: var(--blue-deep); }
+.call-label { margin: 8px 0 4px; font: 600 11.5px/1.2 var(--f-body); color: var(--muted); }
+.call pre { margin: 0; padding: 8px 10px; max-height: 260px; overflow: auto; white-space: pre-wrap; overflow-wrap: anywhere; font: 400 12px/1.5 var(--f-mono); background: #fff; border: 1px solid var(--line); border-radius: 8px; }
+
+.btn-pdf { display: inline-flex; align-items: center; gap: 8px; font: 600 13px/1 var(--f-body); padding: 11px 16px; border: 0; border-radius: 999px; background: var(--blue); color: #fff; cursor: pointer; }
+.btn-pdf:hover { background: var(--blue-deep); }
+#print-root { display: none; }
+
+@media (max-width: 860px) {
+  .app, .app.collapsed { grid-template-columns: minmax(0, 1fr); grid-template-rows: auto minmax(0, 1fr); }
+  .app.collapsed .side { display: none; }
+  .topbar { position: static; padding: 8px 16px; border-bottom: 1px solid var(--line); }
+  .side-inner { width: auto; height: auto; padding: 16px 0 8px; }
+  .nav { display: flex; overflow-x: auto; padding: 8px 16px; gap: 6px; }
+  .nav-group { display: none; }
+  .nav a { margin: 0; border-radius: 6px; padding: 9px 14px; white-space: nowrap; background: rgba(255,255,255,.12); }
+  .main { padding: 20px 16px 48px; }
+  .sheet-top { padding: 20px 18px 18px; flex-direction: column; }
+  .sheet-body { padding: 4px 18px 24px; }
+}
+@media print {
+  @page { size: A4; margin: 14mm; }
+  html, body { height: auto !important; overflow: visible !important; }
+  .app { display: none !important; }
+  #print-root { display: block; }
+  .print-page { break-after: page; }
+  .print-page:last-child { break-after: auto; }
+  .sheet-top, .sheet-body { padding-left: 0; padding-right: 0; }
+  .btn-pdf, .ev { display: none !important; }
+  tr, .total, .runstrip { break-inside: avoid; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="app" id="app">
+  <aside class="side" id="side">
+    <div class="side-inner">
+      <div class="brand">
+        <div class="brand-mark">Loja Virtual<small>Desafio técnico de QA · Comitê Paralímpico Brasileiro</small></div>
+        <button class="toggle" type="button" aria-label="Recolher menu" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button>
+      </div>
+      <nav class="nav" id="nav" aria-label="Seções"></nav>
+    </div>
+  </aside>
+  <div class="content">
+    <div class="topbar"><button class="toggle" type="button" aria-label="Abrir menu" aria-controls="side"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M9 3v18"/></svg></button></div>
+    <main class="main" id="main"><div class="sheet" id="sheet" tabindex="-1"></div></main>
+  </div>
+</div>
+<div id="print-root"></div>
+
+<script src="data/results.js"></script>
+<script>
+const D = window.__DASHBOARD__ || { tests: [], observations: [], scenarios: {}, source: 'nenhuma' };
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+const md = s => esc(s).replace(/`([^`]+)`/g, '<code>$1</code>').replace(/\*\*([^*]+)\*\*/g, '$1');
+const when = iso => iso ? new Date(iso).toLocaleString('pt-BR', { dateStyle: 'short', timeStyle: 'short' }) : '—';
+const secs = ms => ms == null ? '' : (ms < 1000 ? ms + ' ms' : (ms / 1000).toFixed(1).replace('.', ',') + ' s');
+const docUrl = file => D.repoUrl ? `${D.repoUrl}/blob/${D.branch || 'main'}/${file}` : `../${file}`;
+const OBS_DOC = docUrl('docs/05-observacoes.md');
+
+const LEVELS = [
+  { id: 'smoke', name: 'Smoke', desc: 'Críticos e rápidos: "dá para vender?". Bloqueiam o pull request.' },
+  { id: 'regression', name: 'Regressão', desc: 'Todo o restante automatizado. Bloqueia a liberação de versão.' },
+  { id: 'expected-failures', name: 'Falhas esperadas', desc: 'Descrevem o comportamento correto e FALHAM HOJE por um defeito registrado. Não bloqueiam; se uma passar, o defeito foi corrigido ou o teste quebrou.' },
+];
+const LAYER = { api: 'API', ui: 'Tela' };
+const VERDICT = { aprovado: 'Aprovado', reprovado: 'Reprovado', 'bug-confirmado': 'Bug confirmado', investigar: 'Passou: investigar', manual: 'Manual' };
+const SEVERITIES = ['Crítica', 'Alta', 'Média', 'Baixa'];
+const SEV_COLOR = { 'Crítica': 'var(--sev-crit)', 'Alta': 'var(--sev-alta)', 'Média': 'var(--sev-media)', 'Baixa': 'var(--sev-baixa)' };
+
+const T = D.tests;
+const byLevel = id => T.filter(t => t.level === id);
+const count = (list, v) => list.filter(t => t.verdict === v).length;
+const normal = T.filter(t => t.level !== 'expected-failures');
+const expected = byLevel('expected-failures');
+const investigate = T.filter(t => t.verdict === 'investigar');
+const failedNormal = normal.filter(t => t.verdict === 'reprovado');
+const confirmedObs = D.observations.filter(o => expected.some(t => o.tests.includes(t.id) && t.verdict === 'bug-confirmado'));
+
+const badge = v => `<span class="res ${v}">${VERDICT[v] || v}</span>`;
+const obsLinks = ids => ids.map(id => `<a class="obs-link" href="#bugs">${id}</a>`).join(' ');
+const fmt = v => esc(JSON.stringify(v, null, 2));
+const evHtml = ev => !Array.isArray(ev) || !ev.length ? '' : `
+  <details class="ev"><summary>Requisição e resposta (${ev.length})</summary>${ev.map(c => `
+    <div class="call">
+      <div class="call-head"><b>${esc(c.method)}</b><span>${esc(String(c.url).replace(/^https?:\/\/[^/]+/, ''))}</span><span>HTTP ${c.status}</span></div>
+      ${c.requestBody != null ? `<div class="call-label">Requisição</div><pre>${fmt(c.requestBody)}</pre>` : ''}
+      <div class="call-label">Resposta</div><pre>${fmt(c.responseBody)}</pre>
+    </div>`).join('')}</details>`;
+
+const testRow = t => {
+  const sc = D.scenarios[t.id];
+  const errClass = t.verdict === 'bug-confirmado' ? 'err bugtxt' : 'err';
+  return `<tr>
+    <td class="cod">${esc(t.id || '')}</td>
+    <td class="ex">${esc(t.title)}${sc ? `<small>Cenário: ${md(sc.scenario)}</small>` : ''}${t.error ? `<span class="${errClass}">${esc(t.error)}</span>` : ''}${evHtml(t.evidence)}</td>
+    <td><span class="lvl">${LAYER[t.layer] || t.layer}</span></td>
+    <td>${badge(t.verdict)}</td>
+    <td>${obsLinks(t.obs)}</td>
+    <td class="num">${secs(t.duration)}</td>
+  </tr>`;
+};
+const testTable = list => {
+  const files = [...new Set(list.map(t => t.file))].sort();
+  return files.map(f => `
+    <h2>${esc(f.replace('cypress/e2e/', ''))}</h2>
+    <div class="tbl-wrap"><table>
+      <thead><tr><th>ID</th><th>Teste</th><th>Camada</th><th>Resultado</th><th>Bug</th><th>Duração</th></tr></thead>
+      <tbody>${list.filter(t => t.file === f).map(testRow).join('')}</tbody>
+    </table></div>`).join('');
+};
+
+function runStrip() {
+  if (!D.ranAt) return '<div class="runstrip">Nenhuma execução registrada. Rode os testes e depois <code>npm run dashboard</code>.</div>';
+  const origin = D.source === 'pipeline' ? 'Pipeline (GitHub Actions)' : 'Execução local (modo visual)';
+  return `<div class="runstrip">
+    <div><b>Última execução</b><span>${when(D.ranAt)}</span></div>
+    <div><b>Origem</b><span>${origin}</span></div>
+    <div class="push">
+      ${D.runUrl ? `<a href="${D.runUrl}">Ver execução no GitHub</a>` : ''}
+      ${D.source === 'pipeline' ? '<a href="reports/main/index.html">Relatório completo</a>' : ''}
+      <a href="${OBS_DOC}">Relatório de bugs</a>
+    </div>
+  </div>`;
+}
+
+function viewOverview() {
+  const sevCounts = SEVERITIES.map(s => ({ s, n: D.observations.filter(o => o.severity === s).length }));
+  const totalObs = D.observations.length || 1;
+  const levelRow = l => {
+    const list = byLevel(l.id);
+    const api = list.filter(t => t.layer === 'api').length, ui = list.length - api;
+    const ok = l.id === 'expected-failures' ? count(list, 'bug-confirmado') : count(list, 'aprovado');
+    const expectedText = l.id === 'expected-failures' ? 'falharam como esperado' : 'passaram';
+    return `<tr><td><a class="obs-link" href="#${l.id}">${l.name}</a><small style="display:block;color:var(--muted);font-size:12.5px;margin-top:3px">${l.desc}</small></td>
+      <td class="num">${api}</td><td class="num">${ui}</td><td class="num">${list.length}</td>
+      <td class="num">${ok}/${list.length} ${expectedText}</td></tr>`;
+  };
+  const alert = (failedNormal.length || investigate.length) ? `<div class="alert">
+      ${failedNormal.length ? `${failedNormal.length} teste(s) normal(is) reprovado(s). ` : ''}
+      ${investigate.length ? `${investigate.length} falha(s) esperada(s) passaram: confirmar se o defeito foi corrigido.` : ''}</div>` : '';
+  return `
+    <div class="sheet-top"><div><div class="eyebrow">Desafio técnico de QA · Comitê Paralímpico Brasileiro · avaliação do módulo de loja virtual</div><h1>Resultados dos testes</h1></div>
+      <button class="btn-pdf" type="button" onclick="window.print()">Exportar PDF</button></div>
+    <div class="sheet-body">
+      <div class="totals">
+        <a class="total" href="#regression"><b>${count(normal, 'aprovado')}<small>/${normal.length}</small></b><span>Testes normais aprovados (smoke + regressão)</span></a>
+        <a class="total bug" href="#expected-failures"><b>${count(expected, 'bug-confirmado')}<small>/${expected.length}</small></b><span>Falhas esperadas confirmando bugs</span></a>
+        <a class="total bug" href="#bugs"><b>${D.observations.length}</b><span>Observações registradas (${confirmedObs.length} com teste automatizado que reproduz)</span></a>
+        <a class="total" href="#cobertura"><b>${Object.keys(D.scenarios).length}</b><span>Cenários de teste (${Object.values(D.scenarios).filter(s => /Manual/.test(s.execution)).length} manuais)</span></a>
+      </div>
+      ${runStrip()}
+      ${alert}
+      <h2>Por nível</h2>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>Nível</th><th>API</th><th>Tela</th><th>Total</th><th>Resultado</th></tr></thead>
+        <tbody>${LEVELS.map(levelRow).join('')}</tbody>
+      </table></div>
+      <h2>Observações por severidade</h2>
+      <div class="bar" role="img" aria-label="${sevCounts.map(x => x.n + ' ' + x.s).join(', ')}">${sevCounts.map(x => `<span style="flex:${x.n};background:${SEV_COLOR[x.s]}"></span>`).join('')}</div>
+      <div class="legend">${sevCounts.map(x => `<span><i style="background:${SEV_COLOR[x.s]}"></i>${x.s}: ${x.n}</span>`).join('')}</div>
+      <p class="note" style="margin-top:16px">Recomendação: <b>não aceitar a entrega como está</b> até a correção dos itens Críticos e Altos. Detalhes em <a class="obs-link" href="${OBS_DOC}">docs/05-observacoes.md</a>.</p>
+    </div>`;
+}
+
+function viewLevel(l) {
+  const list = byLevel(l.id);
+  return `
+    <div class="sheet-top"><div><div class="eyebrow">Nível</div><h1>${l.name}</h1></div></div>
+    <div class="sheet-body"><p class="note" style="margin-top:18px">${l.desc}</p>${list.length ? testTable(list) : '<p class="note">Sem resultados.</p>'}</div>`;
+}
+
+function viewBugs() {
+  const row = o => {
+    const tests = T.filter(t => o.tests.includes(t.id) && t.level === 'expected-failures');
+    const proof = tests.length ? tests.map(t => `${esc(t.id)} ${badge(t.verdict)}`).join('<br>') : '<span class="res manual">Print / requisição</span>';
+    return `<tr><td class="cod">${o.id}</td><td><span class="sev ${o.severity}">${o.severity}</span></td><td>${md(o.type)}</td><td>${md(o.title)}</td><td>${proof}</td></tr>`;
+  };
+  return `
+    <div class="sheet-top"><div><div class="eyebrow">Relatório de bugs e melhorias</div><h1>Observações</h1></div></div>
+    <div class="sheet-body">
+      <p class="note" style="margin-top:18px">Passos, esperado × obtido, impacto, sugestão e evidência de cada item em <a class="obs-link" href="${OBS_DOC}">docs/05-observacoes.md</a>. A coluna "Prova" mostra o teste de falha esperada que reproduz o defeito, quando existe.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>ID</th><th>Severidade</th><th>Tipo</th><th>Observação</th><th>Prova</th></tr></thead>
+        <tbody>${D.observations.map(row).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+function viewCoverage() {
+  const row = s => {
+    const runs = T.filter(t => t.id === s.id);
+    const result = /Manual/.test(s.execution) ? badge('manual')
+      : runs.length ? [...new Set(runs.map(t => t.verdict))].map(badge).join(' ') : '<span class="res idle">Sem execução</span>';
+    return `<tr><td class="cod">${s.id}</td><td class="ex">${md(s.scenario)}<small>Esperado: ${md(s.expected)}</small></td><td>${md(s.execution)}</td><td>${result}</td></tr>`;
+  };
+  const list = Object.values(D.scenarios).sort((a, b) => a.id.localeCompare(b.id, undefined, { numeric: true }));
+  return `
+    <div class="sheet-top"><div><div class="eyebrow">Planejamento</div><h1>Cobertura de cenários</h1></div></div>
+    <div class="sheet-body">
+      <p class="note" style="margin-top:18px">Todos os cenários de <a class="obs-link" href="${docUrl('docs/02-cenarios.md')}">docs/02-cenarios.md</a>, com o tipo de execução e o resultado da última execução.</p>
+      <div class="tbl-wrap"><table>
+        <thead><tr><th>ID</th><th>Cenário</th><th>Execução</th><th>Resultado</th></tr></thead>
+        <tbody>${list.map(row).join('')}</tbody>
+      </table></div>
+    </div>`;
+}
+
+const VIEWS = { 'visao-geral': viewOverview, bugs: viewBugs, cobertura: viewCoverage };
+LEVELS.forEach(l => (VIEWS[l.id] = () => viewLevel(l)));
+
+function buildNav() {
+  const item = (id, label, n) => `<a href="#${id}" data-id="${id}">${label}${n != null ? `<span class="n">${n}</span>` : ''}</a>`;
+  document.getElementById('nav').innerHTML =
+    '<div class="nav-group">Painel</div>' + item('visao-geral', 'Visão geral') +
+    '<div class="nav-group">Testes</div>' + LEVELS.map(l => item(l.id, l.name, byLevel(l.id).length)).join('') +
+    '<div class="nav-group">Análise</div>' + item('bugs', 'Observações (bugs)', D.observations.length) + item('cobertura', 'Cobertura de cenários', Object.keys(D.scenarios).length);
+}
+
+function render() {
+  const id = (location.hash || '#visao-geral').slice(1);
+  const key = VIEWS[id] ? id : 'visao-geral';
+  document.getElementById('sheet').innerHTML = VIEWS[key]();
+  document.querySelectorAll('#nav a').forEach(a => a.dataset.id === key ? a.setAttribute('aria-current', 'page') : a.removeAttribute('aria-current'));
+  document.getElementById('main').scrollTop = 0;
+}
+
+const app = document.getElementById('app');
+document.querySelectorAll('.toggle').forEach(t => t.addEventListener('click', () => app.classList.toggle('collapsed')));
+
+const printRoot = document.getElementById('print-root');
+window.addEventListener('beforeprint', () => {
+  printRoot.innerHTML = [viewOverview(), viewBugs(), ...LEVELS.map(viewLevel), viewCoverage()]
+    .map(html => `<section class="print-page"><div class="sheet">${html}</div></section>`).join('');
+});
+window.addEventListener('afterprint', () => (printRoot.innerHTML = ''));
+
+buildNav();
+window.addEventListener('hashchange', render);
+render();
+</script>
+</body>
+</html>

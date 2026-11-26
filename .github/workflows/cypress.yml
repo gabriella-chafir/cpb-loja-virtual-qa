@@ -1,0 +1,112 @@
+name: Testes automatizados
+
+# Quando roda (ver DECISOES.md, seção 5):
+# - pull request: typecheck + lint + smoke (bloqueia o merge)
+# - push na main, todo dia e manual: smoke + regressão (bloqueiam) e falhas esperadas (não bloqueiam)
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+  schedule:
+    - cron: '0 9 * * *' # todo dia às 06:00 (Brasília)
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: testes-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    name: Verificar e executar testes
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Instalar dependências
+        uses: cypress-io/github-action@v6
+        with:
+          runTests: false
+
+      - name: Verificar tipos
+        run: npm run typecheck
+
+      - name: Verificar estilo (lint)
+        run: npm run lint
+
+      # Bloqueia: no pull request só o smoke; nas demais execuções, smoke + regressão.
+      - name: Smoke e regressão
+        uses: cypress-io/github-action@v6
+        env:
+          REPORT_DIR: cypress/reports/main
+        with:
+          install: false
+          command: ${{ github.event_name == 'pull_request' && 'npm run test:smoke' || 'npm test' }}
+
+      # Não bloqueia: estes testes falham hoje de propósito (defeitos registrados).
+      # Se algum passar, o dashboard e o resumo da execução mostram um aviso para investigar.
+      - name: Falhas esperadas (não bloqueiam)
+        if: always() && github.event_name != 'pull_request'
+        continue-on-error: true
+        uses: cypress-io/github-action@v6
+        env:
+          REPORT_DIR: cypress/reports/expected
+        with:
+          install: false
+          command: npm run test:expected-failures
+
+      - name: Montar dados do dashboard
+        if: always()
+        run: npm run dashboard:build
+
+      - name: Artefato - relatórios
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: relatorios-cypress
+          path: cypress/reports
+          retention-days: 30
+
+      - name: Montar site do GitHub Pages
+        if: always() && github.event_name != 'pull_request'
+        run: |
+          mkdir -p _site/data _site/reports
+          cp dashboard/index.html _site/
+          cp dashboard/data/results.js _site/data/
+          for dir in main expected; do
+            if [ -f "cypress/reports/$dir/index.html" ]; then
+              mkdir -p "_site/reports/$dir"
+              cp "cypress/reports/$dir/index.html" "_site/reports/$dir/"
+            fi
+          done
+
+      - name: Preparar site para o GitHub Pages
+        if: always() && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: _site
+
+  deploy:
+    name: Publicar dashboard
+    needs: test
+    if: always() && github.event_name != 'pull_request' && needs.test.result != 'cancelled'
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - name: Deploy no GitHub Pages
+        id: deploy
+        uses: actions/deploy-pages@v4
