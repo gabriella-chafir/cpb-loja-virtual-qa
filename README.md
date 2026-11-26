@@ -7,12 +7,12 @@ Automação com [Cypress](https://www.cypress.io/) + **TypeScript**, cobrindo te
 
 ## Resultado em uma frase
 
-**Recomendação: não aceitar a entrega como está.** Foram registradas **22 observações** (2 críticas e 5 altas). Entre elas: a API expõe dados pessoais de qualquer cliente só com o e-mail, e a fatura pode ser gerada com qualquer valor pela URL. Detalhes em [docs/05-observacoes.md](docs/05-observacoes.md).
+**Recomendação: não aceitar a entrega como está.** Foram registradas **22 observações** (3 críticas e 4 altas). As críticas: a API expõe dados pessoais de qualquer cliente só com o e-mail, a fatura pode ser gerada com qualquer valor pela URL e uma quantidade negativa no carrinho reduz o valor a pagar no checkout. Detalhes em [docs/05-observacoes.md](docs/05-observacoes.md).
 
 | Automação | Resultado da última execução |
 |---|---|
 | Testes normais (smoke + regressão) | **40/40 aprovados** |
-| Falhas esperadas (defeitos encontrados) | **17/17 falhando pelo motivo certo** (reproduzem 11 das observações) |
+| Falhas esperadas (defeitos encontrados) | **19/19 falhando pelo motivo certo** (reproduzem 11 das observações) |
 
 ## Entregas
 

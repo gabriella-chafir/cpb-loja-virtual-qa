@@ -8,8 +8,8 @@ Resultado da avaliação do módulo de loja virtual (26/11/2026), para decidir o
 
 | Severidade | Qtd | Observações |
 |---|---|---|
-| 🔴 Crítica | 2 | OBS-01 dado pessoal exposto · OBS-02 fatura falsificável |
-| 🟠 Alta | 5 | OBS-03 quantidade negativa/zero · OBS-04 produto inexistente trava o carrinho · OBS-05 servidor em modo depuração · OBS-06 checkout sem login · OBS-07 status HTTP sempre 200 |
+| 🔴 Crítica | 3 | OBS-01 dado pessoal exposto · OBS-02 fatura falsificável · OBS-03 quantidade negativa reduz o valor da compra |
+| 🟠 Alta | 4 | OBS-04 produto inexistente trava o carrinho · OBS-05 servidor em modo depuração · OBS-06 checkout com carrinho vazio · OBS-07 status HTTP sempre 200 |
 | 🟡 Média | 8 | OBS-08 a OBS-14 · OBS-22 |
 | 🟢 Baixa | 7 | OBS-15 a OBS-21 |
 
@@ -67,20 +67,20 @@ GET /api/getUserDetailByEmail?email=qa_gabi_1795695176@example.com
 | Sugestão | Gerar a fatura a partir do id do pedido gravado (`/download_invoice/{idPedido}`), validar que o pedido é do usuário logado e nunca receber o valor pela URL |
 | Evidência | [fatura-gerada-pela-url-valor-1.txt](evidencias/fatura-gerada-pela-url-valor-1.txt) · teste `[FALHA ESPERADA - CT-E08]` |
 
-## 🟠 Altas
-
-### OBS-03: Carrinho aceita quantidade negativa e zero
+### OBS-03: Quantidade negativa no carrinho reduz o valor da compra
 
 | Campo | Conteúdo |
 |---|---|
 | Tipo | Bug |
-| Severidade | Alta |
-| Passos | 1. Abrir um produto · 2. Digitar quantidade `-2` (ou `0`) · 3. "Add to cart" · 4. Abrir o carrinho |
+| Severidade | Crítica |
+| Passos | 1. Abrir um produto · 2. Digitar quantidade `-2` (ou `0`) · 3. "Add to cart" · 4. Abrir o carrinho · 5. Logado, com um produto válido no carrinho, adicionar outro com quantidade `-1` e abrir o checkout |
 | Esperado | Quantidade recusada com mensagem (o próprio campo declara `min=1`) |
-| Obtido | Linha com quantidade -2 e total **Rs. -800**; com 0, linha "fantasma" de Rs. 0 |
-| Impacto | Total negativo pode reduzir o valor do pedido; dados de pedido inconsistentes |
+| Obtido | Carrinho: linha com quantidade -2 e total **Rs. -800**; com 0, linha "fantasma" de Rs. 0. **Checkout: o item negativo entra no pedido e desconta do total**: produto de Rs. 1000 × 2 mais um de Rs. 1050 × -1 resultou em **Total Amount Rs. 950** (deveria ser Rs. 2000) |
+| Impacto | **Perda financeira direta**: qualquer cliente paga menos que o preço digitando uma quantidade negativa; pedidos e estoque inconsistentes |
 | Sugestão | Validar no servidor (`/add_to_cart`) que a quantidade é um inteiro ≥ 1, além da validação na tela |
-| Evidência | [carrinho-quantidade-negativa.jpg](evidencias/carrinho-quantidade-negativa.jpg) · [reprodução manual](evidencias/carrinho-quantidade-negativa-reproducao-manual.png) · testes `[FALHA ESPERADA - CT-C04]` e `[FALHA ESPERADA - CT-C05]` |
+| Evidência | [carrinho-quantidade-negativa.jpg](evidencias/carrinho-quantidade-negativa.jpg) · [reprodução manual](evidencias/carrinho-quantidade-negativa-reproducao-manual.png) · testes `[FALHA ESPERADA - CT-C04]` e `[FALHA ESPERADA - CT-C05]` (carrinho) e `[FALHA ESPERADA - CT-E10]` (total do checkout reduzido) |
+
+## 🟠 Altas
 
 ### OBS-04: Produto inexistente no carrinho derruba a página do carrinho
 
@@ -108,18 +108,18 @@ GET /api/getUserDetailByEmail?email=qa_gabi_1795695176@example.com
 | Sugestão | `DEBUG = False` em produção, página de erro própria, log interno do erro; planejar atualização de versões |
 | Evidência | [carrinho-produto-inexistente-erro-500.jpg](evidencias/carrinho-produto-inexistente-erro-500.jpg) · [cadastro-email-duplicado-erro-500.png](evidencias/cadastro-email-duplicado-erro-500.png) · teste `[FALHA ESPERADA - CT-A10]` |
 
-### OBS-06: Checkout abre sem login e com carrinho vazio
+### OBS-06: Checkout permite fechar pedido com carrinho vazio (com ou sem login)
 
 | Campo | Conteúdo |
 |---|---|
 | Tipo | Bug |
 | Severidade | Alta |
-| Passos | Sem login e com carrinho vazio, abrir `/checkout` |
+| Passos | 1. Sem login e com carrinho vazio, abrir `/checkout` · 2. Logado e com carrinho vazio, abrir `/checkout` |
 | Esperado | Redirecionar para o login ou avisar que o carrinho está vazio |
-| Obtido | Página de checkout com endereço em branco, total Rs. 0 e botão "Place Order" ativo |
+| Obtido | Nos dois casos a página de checkout abre com o botão "Place Order" ativo; sem login, com total Rs. 0 e endereço em branco |
 | Impacto | Possibilidade de pedido vazio ou anônimo; fluxo inconsistente com o modal de login do carrinho |
 | Sugestão | Proteger `/checkout` e `/payment` no servidor: exigir login e carrinho com itens |
-| Evidência | [checkout-sem-login-carrinho-vazio.jpg](evidencias/checkout-sem-login-carrinho-vazio.jpg) · [reprodução manual](evidencias/checkout-sem-login-reproducao-manual.png) · teste `[FALHA ESPERADA - CT-E03]` |
+| Evidência | [checkout-sem-login-carrinho-vazio.jpg](evidencias/checkout-sem-login-carrinho-vazio.jpg) · [reprodução manual](evidencias/checkout-sem-login-reproducao-manual.png) · testes `[FALHA ESPERADA - CT-E03]` (sem login) e `[FALHA ESPERADA - CT-E11]` (logado) |
 
 ### OBS-07: API responde HTTP 200 mesmo em erro
 

@@ -23,7 +23,7 @@ Critério: **impacto no negócio × chance de acontecer**, com peso extra para o
 |---|---|---|
 | **1** | **3. API de conta e dado pessoal** | Risco legal (LGPD): **qualquer pessoa que saiba o e-mail lê nome, data de nascimento e endereço** pela API, sem senha. Afeta todos os clientes cadastrados, não só quem compra. Fica em 1º porque o dano é **irreversível** (dado vazado não volta atrás, já uma fatura errada pode ser reemitida), basta o e-mail para explorar e, para uma instituição como o CPB, há impacto legal (ANPD) e de imagem. |
 | **2** | **4. Compra de ponta a ponta** | É onde o dinheiro entra. **Confirmado: a fatura é gerada com o valor que estiver no endereço** (`/download_invoice/1` gera uma fatura de 1, sem login e sem compra). Isso explica a fatura de total 0 vista numa compra de Rs. 900. Somam-se o checkout aberto sem login e o pedido sem número. |
-| **3** | **1. Carrinho de visitante** | Alimenta a compra. Aceita **quantidade negativa (total negativo)** e **trava com produto inexistente**. A chance de acontecer é menor que a das frentes 4 e 3: exige digitar valor inválido ou alterar um link. |
+| **3** | **1. Carrinho de visitante** | Alimenta a compra. Aceita **quantidade negativa (total negativo, que chega ao checkout e reduz o valor a pagar)** e **trava com produto inexistente**. A chance de acontecer é menor que a das frentes 4 e 3: exige digitar valor inválido ou alterar um link. |
 | **4** | **2. Catálogo e busca** | Tela e API **contam a mesma história**: 34 produtos e 13 buscas iguais. Restam só pontos de regra (espaços, busca por marca), sem perda de dinheiro nem de dado. |
 
 ## 1.3 Riscos por frente (em ordem dentro de cada frente)
@@ -46,14 +46,14 @@ Critério: **impacto no negócio × chance de acontecer**, com peso extra para o
 | R4.1 | Fatura com valor diferente do cobrado | **Confirmado**: a fatura usa o valor do endereço (`/download_invoice/{valor}`), e não o pedido gravado. `/download_invoice/1` gera uma fatura de 1 sem login e sem compra ([evidência](evidencias/fatura-gerada-pela-url-valor-1.txt)). Na exploração manual saiu uma fatura de total 0 para uma compra de Rs. 900 (URL `/payment_done/0`). No fluxo automatizado normal a fatura sai correta, porque o endereço recebe o total certo | Crítico: comprovante falsificável, problema financeiro e fiscal |
 | R4.2 | Pedido sem número/identificação | Confirmado: tela final sem número; URL `/payment_done/0` | Alto: sem rastreio nem atendimento ao cliente |
 | R4.3 | Checkout acessível sem login e com carrinho vazio | Confirmado: `/checkout` abre com Rs. 0 e botão "Place Order" | Alto: pedido vazio ou de usuário anônimo |
-| R4.4 | Itens com quantidade inválida (negativa) chegarem ao pagamento | **A verificar** na automação: o carrinho aceita negativo; falta ver se o total do checkout desconta | Crítico, se confirmado |
+| R4.4 | Itens com quantidade inválida (negativa) chegarem ao pagamento | **Confirmado** (CT-E10): o item com quantidade -1 entra no pedido e desconta do total (Rs. 2000 virou Rs. 950) | Crítico: o cliente paga menos que o preço (OBS-03) |
 | R4.5 | Anúncio cobrindo o botão de concluir compra | Observado no checkout | Médio: abandono de compra |
 
 ### Frente 1: Carrinho de visitante
 
 | # | Risco | Evidência / situação | Impacto |
 |---|---|---|---|
-| R1.1 | Quantidade negativa ou zero aceita | Confirmado: -2 resulta em total Rs. -800; 0 cria linha "fantasma" | Alto |
+| R1.1 | Quantidade negativa ou zero aceita | Confirmado: -2 resulta em total Rs. -800; 0 cria linha "fantasma"; o negativo chega ao checkout (ver R4.4) | Crítico |
 | R1.2 | Produto inexistente trava o carrinho | Confirmado: erro 500 até remover o item ou limpar os dados | Alto: cliente perde o carrinho |
 | R1.3 | Sem limite de quantidade/estoque | Confirmado: 99.999 unidades aceitas | Médio (depende de regra, ver P5) |
 | R1.4 | Sem total geral no carrinho | Confirmado | Médio: cliente não sabe quanto vai pagar antes do checkout |

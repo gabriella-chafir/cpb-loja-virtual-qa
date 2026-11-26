@@ -61,7 +61,7 @@ A coluna "Risco" liga cada cenário a um risco do planejamento (R4.1, R3.1...).
 | Está logado? | Sim | Sim | Não | Não |
 | Carrinho tem itens? | Sim | Não | Sim | Não |
 | **Esperado** | Mostra o checkout com o total | Avisa "carrinho vazio" | Pede login | Pede login |
-| **Hoje** | OK | não verificado | OK: modal de login (CT-E09) | ❌ abre o checkout com Rs. 0 |
+| **Hoje** | OK | ❌ abre o checkout com "Place Order" (CT-E11) | OK: modal de login (CT-E09) | ❌ abre o checkout com Rs. 0 (CT-E03) |
 
 | ID | Cenário | Esperado | Risco | Execução |
 |---|---|---|---|---|
@@ -74,6 +74,8 @@ A coluna "Risco" liga cada cenário a um risco do planejamento (R4.1, R3.1...).
 | CT-E07 | Itens do carrinho de visitante continuam após o login | Carrinho preservado | — | Manual (depende da P8) |
 | CT-E08 | Abrir `/download_invoice/{valor inventado}` sem login e sem compra | Fatura não é emitida | R4.1 | **Falha esperada** (hoje gera a fatura com o valor do endereço) |
 | CT-E09 | Visitante com itens no carrinho clica em "Proceed To Checkout" (regra 3) | Janela pedindo login/cadastro, sem ir para o checkout | R4.3 | Regressão |
+| CT-E10 | Logado, adicionar um produto com quantidade 2 e outro com quantidade -1 e abrir o checkout | O item negativo não aparece no pedido e o total é só o do item válido (preço × 2) | R4.4 | **Falha esperada** (hoje o item negativo entra no pedido) |
+| CT-E11 | Logado e com carrinho vazio, abrir `/checkout` (regra 2) | Avisa que o carrinho está vazio, sem permitir fechar pedido | R4.3 | **Falha esperada** (hoje o botão "Place Order" aparece) |
 
 ## Frente 1: Carrinho de visitante
 
@@ -134,9 +136,9 @@ A coluna "Risco" liga cada cenário a um risco do planejamento (R4.1, R3.1...).
 | Frente | Técnicas | Smoke | Regressão | Falha esperada | Manual |
 |---|---|---|---|---|---|
 | 3. Conta | Transição de estado, tabela de decisão, partição | 0 | 7 | 5 | 1 |
-| 4. Compra | Fluxo / transição de estado, tabela de decisão | 1 | 3 | 2 | 3 |
+| 4. Compra | Fluxo / transição de estado, tabela de decisão | 1 | 3 | 4 | 3 |
 | 1. Carrinho | Valor limite, partição, transição de estado | 1 | 6 | 4 | 2 |
 | 2. Catálogo | Oráculo de comparação, partição | 2 | 7 | 1 | 1 |
-| **Total** | | **4** | **23** | **12** | **7** |
+| **Total** | | **4** | **23** | **14** | **7** |
 
 **Por que alguns ficaram manuais:** ou dependem de uma resposta do PO para eu saber o que é "correto" (P2, P5, P7, P8, P9), ou já foram executados e registrados na exploração, com evidência, e automatizar não traria ganho proporcional ao custo.
