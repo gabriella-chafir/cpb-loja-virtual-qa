@@ -1,0 +1,7 @@
+Evidência OBS-13: execuções automatizadas em 26/11/2026 em que o site respondeu 503 (Service Unavailable).
+Formato: data/hora (UTC) | resultado | teste | erro
+
+2026-11-26T14:54:32.108Z | FALHOU | CT-C08 remover o último item deve mostrar o carrinho vazio | `cy.visit()` failed trying to load: https://automationexercise.com/view_cart The response we received from your web server was: > 503: Service Unavailable This wa
+2026-11-26T14:54:34.321Z | FALHOU | CT-C10 itens devem continuar no carrinho após recarregar a página | `cy.visit()` failed trying to load: https://automationexercise.com/view_cart The response we received from your web server was: > 503: Service Unavailable
+2026-11-26T14:54:36.674Z | FALHOU | CT-P03 a lista de produtos da tela deve ser igual à da API | `cy.visit()` failed trying to load: https://automationexercise.com/products The response we received from your web server was: > 503: Service Unavailable This was
+2026-11-26T15:01:43.403Z | FALHOU | [FALHA ESPERADA - CT-E02] a fatura deve trazer o mesmo total do checkout | `cy.request()` failed on: https://automationexercise.com/download_invoice/1698 The response we received from your web server was: > 503: Service Unav
