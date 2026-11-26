@@ -1,0 +1,42 @@
+{
+  "name": "cpb-loja-virtual-qa",
+  "version": "1.0.0",
+  "description": "Desafio prático de QA (CPB): avaliação da loja virtual Automation Exercise com Cypress e TypeScript",
+  "private": true,
+  "engines": {
+    "node": ">=22"
+  },
+  "scripts": {
+    "cy:open": "cypress open",
+    "test": "cypress run --spec \"cypress/e2e/smoke/**/*.cy.ts,cypress/e2e/regression/**/*.cy.ts\"",
+    "test:smoke": "cypress run --spec \"cypress/e2e/smoke/**/*.cy.ts\"",
+    "test:regression": "cypress run --spec \"cypress/e2e/regression/**/*.cy.ts\"",
+    "test:expected-failures": "cypress run --spec \"cypress/e2e/expected-failures/**/*.cy.ts\"",
+    "dashboard": "node scripts/open-dashboard.js",
+    "dashboard:build": "node scripts/build-dashboard-data.js",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint cypress",
+    "format": "prettier --write \"cypress/**/*.{ts,json}\" cypress.config.ts"
+  },
+  "keywords": [
+    "cypress",
+    "typescript",
+    "e2e",
+    "api",
+    "qa"
+  ],
+  "license": "ISC",
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@faker-js/faker": "^10.6.0",
+    "@types/node": "^26.6.5",
+    "ajv": "^8.20.0",
+    "cypress": "^16.2.0",
+    "cypress-mochawesome-reporter": "^5.0.0",
+    "eslint": "^10.13.0",
+    "eslint-plugin-cypress": "^7.0.2",
+    "prettier": "^3.9.10",
+    "typescript": "^6.0.3",
+    "typescript-eslint": "^8.72.0"
+  }
+}

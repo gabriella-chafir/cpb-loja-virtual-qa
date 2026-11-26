@@ -1,0 +1,12 @@
+node_modules/
+cypress/screenshots/
+cypress/videos/
+cypress/downloads/
+cypress/reports/
+.DS_Store
+.env
+cypress.env.json
+resultado-testes.txt
+cypress/results/
+docs/PLANO.md
+dashboard/data/
